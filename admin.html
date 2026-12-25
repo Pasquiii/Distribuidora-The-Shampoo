@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Precios The Shampoo</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.4 Arial,sans-serif;color:#17191c}header{position:sticky;top:0;background:#cf1324;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}h1{font-size:20px;margin:0 auto 0 0}button,input{font:inherit;min-height:44px;padding:6px 12px;border:1px solid #8b939d;border-radius:6px}header button{background:#fff;font-weight:700}main{max-width:900px;margin:auto;padding:16px}.r{display:grid;grid-template-columns:48px 1fr 110px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #dde2e7}.r img{width:48px;height:48px;object-fit:contain}.r input{width:100%}#q{width:100%;margin:12px 0}small{color:#565d66}</style></head>
+<body><header><h1>Precios</h1><label><input type="checkbox" id="m" style="min-height:0"> Mostrar precios en la web</label><button id="d">Descargar productos.js</button></header>
+<main><p>Escribe los precios en dólares y pulsa «Descargar productos.js». Reemplaza ese archivo en la carpeta de la web y vuelve a publicarla. Los campos vacíos salen como «Consultar precio».</p><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto"><div id="l"></div></main>
+<script src="productos.js"></script><script>
+{const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let cambios=false;
+$('m').checked=TIENDA.mostrarPrecios;
+$('l').innerHTML=PRODUCTOS.map((p,i)=>`<div class="r"><img src="${e(p.foto)}" alt="" loading="lazy"><div>${e(p.nombre)}<br><small>${e(p.categoria)}</small></div><input data-i="${i}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$" aria-label="Precio de ${e(p.nombre)}" value="${p.precio??''}"></div>`).join('');
+$('l').oninput=x=>{const v=parseFloat(x.target.value);PRODUCTOS[x.target.dataset.i].precio=v>0?v:null;cambios=true};
+$('m').onchange=()=>{TIENDA.mostrarPrecios=$('m').checked;cambios=true};
+$('q').oninput=()=>[...$('l').children].forEach(r=>r.style.display=r.textContent.toLowerCase().includes($('q').value.toLowerCase())?'':'none');
+addEventListener('beforeunload',x=>{if(cambios)x.preventDefault()});
+$('d').onclick=()=>{const t='// Catálogo de The Shampoo. Cambia los precios aquí o desde admin.html.\nconst TIENDA = '+JSON.stringify(TIENDA)+';\nconst PRODUCTOS = [\n'+PRODUCTOS.map(p=>JSON.stringify(p)).join(',\n')+'\n];\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));a.download='productos.js';a.click();cambios=false}}
+</script></body></html>
